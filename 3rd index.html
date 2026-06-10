@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>YouTube Shorts 3D Eye Spiral</title>
+    <style>
+        /* పక్కా బ్లాక్ బ్యాక్‌గ్రౌండ్ మరియు మార్జిన్ క్లియరెన్స్ */
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* YouTube Shorts కి సరిపోయే 9:16 నిలువు (Vertical) ఫ్రేమ్ */
+        #shorts-box {
+            width: 100vw;
+            height: 100vh;
+            max-width: 1080px;
+            max-height: 1920px;
+            aspect-ratio: 9 / 16;
+            position: relative;
+            background-color: #000000;
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+            background-color: #000000;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="shorts-box">
+        <canvas id="shortsCanvas"></canvas>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('shortsCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // High Quality (HD) పిక్సెల్స్ కోసం మొబైల్ స్క్రీన్ రేషియో సెట్టింగ్
+        const scale = window.devicePixelRatio || 2;
+        canvas.width = 1080 * scale;
+        canvas.height = 1920 * scale;
+        ctx.scale(scale, scale);
+
+        // సెంటర్ పాయింట్స్
+        const cx = 1080 / 2;
+        const cy = 1920 / 2;
+        
+        let rotationAngle = 0;
+        let zoomPhase = 0;
+
+        function drawShortsArt() {
+            // బ్యాక్‌గ్రౌండ్ ఎల్లప్పుడూ ప్యూర్ బ్లాక్ కలర్‌లోనే ఉంటుంది
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(0, 0, 1080, 1920);
+
+            // చిన్న సైజ్ నుండి స్టార్ట్ అయి స్క్రీన్ అంతా నిండేలా జూమ్ ఎఫెక్ట్ (0.15 నుండి 1.55 వరకు)
+            let currentScale = 0.85 + Math.sin(zoomPhase) * 0.70;
+
+            // 3D నియాన్ గ్లో ఎఫెక్ట్
+            ctx.shadowBlur = 35;
+
+            // --- 1. మీ ఫోటోలో ఉన్న మొదటి వెలుపలి కంటి ఆకారం (Outer Eye) ---
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.scale(currentScale, currentScale); 
+            ctx.rotate(rotationAngle * 0.4);
+            
+            for (let i = 0; i < 75; i++) {
+                ctx.beginPath();
+                let hue = (i * 4.8 + rotationAngle * 45) % 360;
+                ctx.strokeStyle = `hsl(${hue}, 100%, 55%)`;
+                ctx.shadowColor = `hsl(${hue}, 100%, 50%)`;
+                ctx.lineWidth = 4; // థిక్ లైన్స్ వల్ల క్వాలిటీ అద్భుతంగా ఉంటుంది
+
+                let rx = 140 + i * 5.5;
+                let ry = 70 + i * 2.8;
+                
+                // 3D లోపలికి వంగి తిరుగుతున్నట్లు కనిపించే ట్విస్ట్
+                let skewX = Math.sin(rotationAngle + i * 0.04) * 0.25;
+                ctx.transform(1, skewX, 0, 1, 0, 0);
+
+                ctx.ellipse(0, 0, rx, ry, (i * Math.PI) / 40, 0, 2 * Math.PI);
+                ctx.stroke();
+            }
+            ctx.restore();
+
+            // --- 2. మీ ఫోటో మధ్యలో ఉన్న రంగుల స్పైరల్ (Center Spiral) ---
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.scale(currentScale * 1.3, currentScale * 1.3);
+            ctx.rotate(-rotationAngle * 1.5); // వ్యతిరేక దిశలో తిరుగుతుంది
+
+            ctx.lineWidth = 6;
+            ctx.shadowBlur = 25;
+
+            ctx.beginPath();
+            for (let j = 0; j < 400; j++) {
+                let theta = 0.08 * j;
+                let r = 0.8 * j;
+                if (r > 140) break; // మధ్యలోనే కంటి లోపల ఆగిపోవడానికి
+
+                let x = r * Math.cos(theta);
+                let y = r * Math.sin(theta);
+
+                ctx.lineTo(x, y);
+                ctx.strokeStyle = `hsl(${(j * 1.8 - rotationAngle * 50) % 360}, 100%, 60%)`;
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+            }
+            ctx.restore();
+
+            // స్పీడ్ కంట్రోల్స్ (వీడియో 30-40 సెకన్లు స్మూత్‌గా రన్ అవ్వడానికి)
+            rotationAngle += 0.014;
+            zoomPhase += 0.012; 
+
+            requestAnimationFrame(drawShortsArt);
+        }
+
+        // యానిమేషన్ స్టార్ట్
+        drawShortsArt();
+    </script>
+</body>
+</html>
